@@ -1,0 +1,91 @@
+// README: PollyIndia MVP (Play-money Prediction Market)
+// Stack: Next.js App Router + Tailwind + Local State (no backend yet)
+// Run: npm run dev → http://localhost:3000
+
+// =========================
+// app/layout.js
+// =========================
+import './globals.css'
+
+export const metadata = {
+  title: 'PollyIndia',
+  description: 'Prediction markets for India (play money)',
+}
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body className="bg-gray-100 text-gray-900">
+        <header className="bg-white shadow p-4 font-bold text-xl">PollyIndia 🇮🇳</header>
+        <main className="p-6 max-w-5xl mx-auto">{children}</main>
+      </body>
+    </html>
+  )
+}
+
+// =========================
+// app/page.js
+// =========================
+'use client'
+import { useState } from 'react'
+
+const initialMarkets = [
+  { id: 1, question: 'Will India win the next ODI match?', yes: 60, no: 40 },
+  { id: 2, question: 'Will Sensex close above 75,000 this month?', yes: 45, no: 55 },
+  { id: 3, question: 'Will a major Bollywood movie cross ₹500cr this year?', yes: 30, no: 70 },
+]
+
+export default function Home() {
+  const [markets, setMarkets] = useState(initialMarkets)
+  const [points, setPoints] = useState(1000)
+
+  function trade(id, side) {
+    if (points < 10) return alert('Not enough points')
+
+    setMarkets(markets.map(m => {
+      if (m.id !== id) return m
+      return side === 'yes'
+        ? { ...m, yes: m.yes + 1, no: m.no - 1 }
+        : { ...m, no: m.no + 1, yes: m.yes - 1 }
+    }))
+    setPoints(points - 10)
+  }
+
+  return (
+    <div>
+      <div className="mb-4 text-right font-semibold">Points: {points}</div>
+      <div className="space-y-4">
+        {markets.map(m => (
+          <div key={m.id} className="bg-white p-4 rounded-xl shadow">
+            <h2 className="font-semibold mb-3">{m.question}</h2>
+            <div className="flex gap-4">
+              <button
+                onClick={() => trade(m.id, 'yes')}
+                className="flex-1 bg-green-500 text-white p-3 rounded-lg"
+              >
+                YES {m.yes}%
+              </button>
+              <button
+                onClick={() => trade(m.id, 'no')}
+                className="flex-1 bg-red-500 text-white p-3 rounded-lg"
+              >
+                NO {m.no}%
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// =========================
+// app/globals.css
+// =========================
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: system-ui, sans-serif;
+}
